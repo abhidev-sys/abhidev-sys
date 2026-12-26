@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" width="100%">
+  <defs>
+    <linearGradient id="sbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080517" />
+      <stop offset="100%" stop-color="#130D33" />
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6A11CB" />
+      <stop offset="50%" stop-color="#2575FC" />
+      <stop offset="100%" stop-color="#00F2FE" />
+    </linearGradient>
+  </defs>
+
+  <rect x="3" y="3" width="894" height="274" rx="16" fill="url(#sbg)" stroke="#8A2BE2" stroke-width="1.5" />
+  <text x="32" y="38" fill="#C084FC" font-family="Courier New, monospace" font-size="15" font-weight="bold" letter-spacing="1.5">⚡ NEURAL SKILL MATRIX // REAL-TIME TELEMETRY</text>
+
+  
+  <g font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold">
+    
+    <text x="32" y="75" fill="#E2E8F0">🐍 Python &amp; Backend Engineering</text>
+    <text x="425" y="75" text-anchor="end" fill="#00F2FE">98%</text>
+    <rect x="32" y="84" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="32" y="84" width="385" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="385" dur="1.4s" fill="freeze" />
+    </rect>
+
+    
+    <text x="32" y="128" fill="#E2E8F0">🧠 LLM Engineering &amp; Prompting</text>
+    <text x="425" y="128" text-anchor="end" fill="#00F2FE">94%</text>
+    <rect x="32" y="137" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="32" y="137" width="369" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="369" dur="1.6s" fill="freeze" />
+    </rect>
+
+    
+    <text x="32" y="181" fill="#E2E8F0">📚 RAG &amp; Vector Databases (Pinecone)</text>
+    <text x="425" y="181" text-anchor="end" fill="#00F2FE">90%</text>
+    <rect x="32" y="190" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="32" y="190" width="353" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="353" dur="1.8s" fill="freeze" />
+    </rect>
+
+    
+    <text x="32" y="234" fill="#E2E8F0">🐘 PostgreSQL, SQL &amp; DBMS</text>
+    <text x="425" y="234" text-anchor="end" fill="#00F2FE">80%</text>
+    <rect x="32" y="243" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="32" y="243" width="314" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="314" dur="2.0s" fill="freeze" />
+    </rect>
+  </g>
+
+  
+  <g font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold">
+    
+    <text x="475" y="75" fill="#E2E8F0">🤖 Multi-Agent Systems (LangGraph)</text>
+    <text x="868" y="75" text-anchor="end" fill="#00F2FE">92%</text>
+    <rect x="475" y="84" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="475" y="84" width="361" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="361" dur="1.4s" fill="freeze" />
+    </rect>
+
+    
+    <text x="475" y="128" fill="#E2E8F0">⚡ LangChain, SmolAgents &amp; MCP</text>
+    <text x="868" y="128" text-anchor="end" fill="#00F2FE">88%</text>
+    <rect x="475" y="137" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="475" y="137" width="345" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="345" dur="1.6s" fill="freeze" />
+    </rect>
+
+    
+    <text x="475" y="181" fill="#E2E8F0">🚀 FastAPI, Flask &amp; REST APIs</text>
+    <text x="868" y="181" text-anchor="end" fill="#00F2FE">86%</text>
+    <rect x="475" y="190" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="475" y="190" width="338" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="338" dur="1.8s" fill="freeze" />
+    </rect>
+
+    
+    <text x="475" y="234" fill="#E2E8F0">☁️ AWS Cloud, Docker &amp; System Design</text>
+    <text x="868" y="234" text-anchor="end" fill="#00F2FE">82%</text>
+    <rect x="475" y="243" width="393" height="10" rx="5" fill="#1E1B4B" />
+    <rect x="475" y="243" width="322" height="10" rx="5" fill="url(#barGrad)">
+      <animate attributeName="width" from="0" to="322" dur="2.0s" fill="freeze" />
+    </rect>
+  </g>
+</svg>
