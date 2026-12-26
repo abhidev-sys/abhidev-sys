@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="100%">
+  <defs>
+    <linearGradient id="radbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060412" />
+      <stop offset="100%" stop-color="#110A2E" />
+    </linearGradient>
+    <linearGradient id="sweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#00F2FE" stop-opacity="0" />
+    </linearGradient>
+    <filter id="rglow">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="3" y="3" width="894" height="314" rx="16" fill="url(#radbg)" stroke="#00F2FE" stroke-opacity="0.6" stroke-width="1.5" />
+
+  
+  <g transform="translate(230, 165)">
+    
+    <circle r="110" fill="none" stroke="#8A2BE2" stroke-opacity="0.3" stroke-width="1" />
+    <circle r="75" fill="none" stroke="#8A2BE2" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 4" />
+    <circle r="40" fill="none" stroke="#8A2BE2" stroke-opacity="0.3" stroke-width="1" />
+
+    
+    <line x1="0" y1="-110" x2="0" y2="110" stroke="#8A2BE2" stroke-opacity="0.25" />
+    <line x1="-95" y1="-55" x2="95" y2="55" stroke="#8A2BE2" stroke-opacity="0.25" />
+    <line x1="-95" y1="55" x2="95" y2="-55" stroke="#8A2BE2" stroke-opacity="0.25" />
+
+    
+    <g>
+      <path d="M0,0 L0,-110 A110,110 0 0,1 95,-55 Z" fill="url(#sweep)" />
+      <line x1="0" y1="0" x2="0" y2="-110" stroke="#00F2FE" stroke-width="2" filter="url(#rglow)" />
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite" />
+    </g>
+
+    
+    <polygon points="0,-104 88,-50 85,49 0,99 -78,45 -80,-46" fill="#8A2BE2" fill-opacity="0.32" stroke="#00F2FE" stroke-width="2" filter="url(#rglow)" />
+
+    
+    <text x="0" y="-120" text-anchor="middle" fill="#00F2FE" font-family="Courier New, monospace" font-size="11" font-weight="bold">LLMs (95%)</text>
+    <text x="112" y="-58" text-anchor="start" fill="#C084FC" font-family="Courier New, monospace" font-size="11" font-weight="bold">AGENTS (92%)</text>
+    <text x="112" y="64" text-anchor="start" fill="#00FF88" font-family="Courier New, monospace" font-size="11" font-weight="bold">BACKEND (90%)</text>
+    <text x="0" y="132" text-anchor="middle" fill="#FF79C6" font-family="Courier New, monospace" font-size="11" font-weight="bold">RAG / VDB (90%)</text>
+    <text x="-112" y="64" text-anchor="end" fill="#FACC15" font-family="Courier New, monospace" font-size="11" font-weight="bold">AWS/DOCKER</text>
+    <text x="-112" y="-58" text-anchor="end" fill="#38BDF8" font-family="Courier New, monospace" font-size="11" font-weight="bold">SYS DESIGN</text>
+  </g>
+
+  
+  <line x1="470" y1="24" x2="470" y2="296" stroke="#8A2BE2" stroke-opacity="0.35" stroke-dasharray="4 4" />
+  <g font-family="Courier New, monospace">
+    <text x="500" y="45" fill="#00F2FE" font-size="14" font-weight="bold" letter-spacing="1.5">📡 ACTIVE MISSION RADAR</text>
+
+    <rect x="500" y="65" width="365" height="62" rx="10" fill="#140D36" stroke="#8A2BE2" stroke-opacity="0.6" />
+    <circle cx="520" cy="86" r="4.5" fill="#00FF88"><animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite" /></circle>
+    <text x="534" y="90" fill="#FFFFFF" font-size="13" font-weight="bold">FlyRank AI — Backend AI Intern</text>
+    <text x="534" y="112" fill="#94A3B8" font-size="11">Scaling LLM APIs, RAG &amp; AI Search</text>
+
+    <rect x="500" y="142" width="365" height="62" rx="10" fill="#140D36" stroke="#00F2FE" stroke-opacity="0.6" />
+    <circle cx="520" cy="163" r="4.5" fill="#00F2FE"><animate attributeName="opacity" values="1;0.2;1" dur="1.5s" repeatCount="indefinite" /></circle>
+    <text x="534" y="167" fill="#FFFFFF" font-size="13" font-weight="bold">ResearchMind — Multi-Agent System</text>
+    <text x="534" y="189" fill="#94A3B8" font-size="11">LangGraph · Gemini 2.5 · Tavily</text>
+
+    <rect x="500" y="219" width="365" height="62" rx="10" fill="#140D36" stroke="#FF007F" stroke-opacity="0.6" />
+    <circle cx="520" cy="240" r="4.5" fill="#FF007F"><animate attributeName="opacity" values="1;0.2;1" dur="1.8s" repeatCount="indefinite" /></circle>
+    <text x="534" y="244" fill="#FFFFFF" font-size="13" font-weight="bold">NEXUS — JARVIS Voice Assistant</text>
+    <text x="534" y="266" fill="#94A3B8" font-size="11">PyQt5 HUD · Groq · Cohere · EdgeTTS</text>
+  </g>
+</svg>
