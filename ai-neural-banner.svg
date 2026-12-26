@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" width="100%">
+  <defs>
+    <linearGradient id="nbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050311" />
+      <stop offset="50%" stop-color="#0E0829" />
+      <stop offset="100%" stop-color="#050311" />
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00F2FE" />
+      <stop offset="50%" stop-color="#C084FC" />
+      <stop offset="100%" stop-color="#FF007F" />
+    </linearGradient>
+    <filter id="nglow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1000" height="260" rx="18" fill="url(#nbg)" stroke="#6A11CB" stroke-width="2" />
+
+  
+  <g stroke="#8A2BE2" stroke-opacity="0.45" stroke-width="1.5">
+    <line x1="70" y1="60" x2="180" y2="130" />
+    <line x1="70" y1="200" x2="180" y2="130" />
+    <line x1="70" y1="60" x2="180" y2="45" />
+    <line x1="70" y1="200" x2="180" y2="215" />
+    <line x1="180" y1="45" x2="270" y2="130" />
+    <line x1="180" y1="130" x2="270" y2="130" />
+    <line x1="180" y1="215" x2="270" y2="130" />
+  </g>
+
+  
+  <g stroke="#00F2FE" stroke-opacity="0.45" stroke-width="1.5">
+    <line x1="930" y1="60" x2="820" y2="130" />
+    <line x1="930" y1="200" x2="820" y2="130" />
+    <line x1="930" y1="60" x2="820" y2="45" />
+    <line x1="930" y1="200" x2="820" y2="215" />
+    <line x1="820" y1="45" x2="730" y2="130" />
+    <line x1="820" y1="130" x2="730" y2="130" />
+    <line x1="820" y1="215" x2="730" y2="130" />
+  </g>
+
+  
+  <circle r="3.5" fill="#00F2FE" filter="url(#nglow)">
+    <animateMotion dur="2s" repeatCount="indefinite" path="M70,60 L180,130 L270,130" />
+  </circle>
+  <circle r="3.5" fill="#FF007F" filter="url(#nglow)">
+    <animateMotion dur="2.4s" repeatCount="indefinite" path="M70,200 L180,215 L270,130" />
+  </circle>
+  <circle r="3.5" fill="#00F2FE" filter="url(#nglow)">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M930,60 L820,130 L730,130" />
+  </circle>
+  <circle r="3.5" fill="#C084FC" filter="url(#nglow)">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M930,200 L820,45 L730,130" />
+  </circle>
+
+  
+  <g filter="url(#nglow)">
+    <circle cx="70" cy="60" r="6" fill="#00F2FE" />
+    <circle cx="70" cy="200" r="6" fill="#FF007F" />
+    <circle cx="180" cy="45" r="5" fill="#8A2BE2" />
+    <circle cx="180" cy="130" r="7" fill="#00F2FE" />
+    <circle cx="180" cy="215" r="5" fill="#8A2BE2" />
+    <circle cx="270" cy="130" r="6" fill="#C084FC" />
+
+    <circle cx="930" cy="60" r="6" fill="#00F2FE" />
+    <circle cx="930" cy="200" r="6" fill="#FF007F" />
+    <circle cx="820" cy="45" r="5" fill="#8A2BE2" />
+    <circle cx="820" cy="130" r="7" fill="#00F2FE" />
+    <circle cx="820" cy="215" r="5" fill="#8A2BE2" />
+    <circle cx="730" cy="130" r="6" fill="#C084FC" />
+  </g>
+
+  
+  <text x="500" y="92" text-anchor="middle" fill="#00F2FE" font-family="Courier New, monospace" font-size="13" letter-spacing="4">[ NEURAL COMMAND INTERFACE v3.0 ]</text>
+  <text x="500" y="148" text-anchor="middle" fill="url(#titleGrad)" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="900" letter-spacing="3" filter="url(#nglow)">ABHISHEK VISHWAKARMA</text>
+  <text x="500" y="185" text-anchor="middle" fill="#E2E8F0" font-family="Courier New, monospace" font-size="15" letter-spacing="1.5">AI Application Engineer  •  Backend AI Intern @ FlyRank AI</text>
+  <text x="500" y="218" text-anchor="middle" fill="#94A3B8" font-family="Courier New, monospace" font-size="12" letter-spacing="2">MULTI-AGENT SYSTEMS  |  LANGGRAPH  |  RAG  |  AWS LEADER</text>
+</svg>
