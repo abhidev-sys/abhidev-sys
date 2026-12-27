@@ -1,9 +1,11 @@
+import io
 import json
 import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from PIL import Image, ImageEnhance, ImageOps
 
-USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "devav-02")
+USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "abhidev-sys")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 os.makedirs("assets", exist_ok=True)
 
@@ -54,7 +56,6 @@ def compute_stats(calendar):
     """Compute streaks, active days, busiest day, and monthly totals."""
     today = datetime.now(timezone.utc).date()
     if not calendar:
-        # Fallback sample grid if run locally without token
         weeks = []
         start = today - timedelta(days=364)
         for w in range(52):
@@ -64,7 +65,7 @@ def compute_stats(calendar):
                 cnt = ((w * 3 + d * 5) % 9) if (w + d) % 3 != 0 else 0
                 days.append({"date": day_date.isoformat(), "contributionCount": cnt, "weekday": d})
             weeks.append({"contributionDays": days})
-        calendar = {"totalContributions": 1240, "weeks": weeks}
+        calendar = {"totalContributions": 126, "weeks": weeks}
 
     all_days = []
     for week in calendar["weeks"]:
@@ -76,7 +77,6 @@ def compute_stats(calendar):
     total_days = len(all_days) or 365
     busiest_day = max((d["contributionCount"] for d in all_days), default=0)
 
-    # Longest & current streak
     longest_streak = 0
     temp_streak = 0
     for d in all_days:
@@ -91,12 +91,10 @@ def compute_stats(calendar):
         if d["contributionCount"] > 0:
             current_streak += 1
         else:
-            # Allow today to be 0 if user hasn't pushed yet today
             if d["date"] == today.isoformat() and current_streak == 0:
                 continue
             break
 
-    # Monthly totals (last 12 months)
     month_order = []
     month_map = {}
     for d in all_days:
@@ -124,31 +122,77 @@ def compute_stats(calendar):
     }
 
 
-def generate_hero_svg():
-    """Card 1: Editorial Hero Card with Animated Halftone Dot-Matrix AI Core."""
-    # Build a crisp animated dot-matrix silhouette/neural sphere on the right side
-    dots = []
-    cx, cy = 720, 148
-    for row in range(17):
-        for col in range(17):
-            x = cx - 104 + col * 13
-            y = cy - 104 + row * 13
-            dist = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if dist <= 102:
-                # Create halftone density variation
-                r = max(1.6, 4.6 - (dist / 28.0))
-                delay = round((row + col) * 0.08, 2)
-                color = "#2563EB" if (dist < 42 or (row + col) % 7 == 0) else "#18181B"
-                opacity = "0.85" if color == "#2563EB" else "0.28"
+def build_animated_face_dots(username: str):
+    """Download GitHub avatar and convert into an animated halftone dot-matrix portrait."""
+    url = f"https://github.com/{username}.png?size=240"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            img_bytes = resp.read()
+
+        img = Image.open(io.BytesIO(img_bytes)).convert("L")
+        # Slight contrast & sharpness boost so facial features pop clearly
+        img = ImageOps.autocontrast(img, cutoff=2)
+        img = ImageEnhance.Contrast(img).enhance(1.35)
+
+        grid = 36
+        img = img.resize((grid, grid), Image.Resampling.LANCZOS)
+        pixels = img.load()
+
+        dots = []
+        size = 232.0
+        step = size / grid
+        origin_x = 615.0
+        origin_y = 32.0
+        center = (grid - 1) / 2.0
+        max_r_mask = grid / 2.0
+
+        for row in range(grid):
+            for col in range(grid):
+                # Soft circular portrait mask
+                dist = ((row - center) ** 2 + (col - center) ** 2) ** 0.5
+                if dist > max_r_mask:
+                    continue
+
+                brightness = pixels[col, row] / 255.0
+                darkness = 1.0 - brightness
+
+                # Soft edge fade near the outer circle
+                edge_fade = max(0.0, min(1.0, (max_r_mask - dist) / 3.0))
+                darkness *= edge_fade
+
+                if darkness < 0.08:
+                    continue
+
+                r = 0.55 + (darkness ** 1.15) * 2.55
+                cx = origin_x + col * step + step / 2.0
+                cy = origin_y + row * step + step / 2.0
+
+                # Wave delay across the face for smooth live animation
+                delay = round((row * 0.045) + (col * 0.025), 2)
+                # Subtle blue accent on select dark highlights, editorial charcoal for the rest
+                is_accent = darkness > 0.78 and (row + col) % 5 == 0
+                fill = "#2563EB" if is_accent else "#18181B"
+                base_op = round(0.22 + darkness * 0.72, 2)
+                peak_op = min(1.0, round(base_op + 0.22, 2))
+
                 dots.append(
-                    f'<circle cx="{x}" cy="{y}" r="{r:.1f}" fill="{color}" opacity="{opacity}">'
-                    f'<animate attributeName="opacity" values="{opacity};0.95;{opacity}" '
-                    f'dur="3.2s" begin="{delay}s" repeatCount="indefinite"/>'
-                    f'<animate attributeName="r" values="{r:.1f};{r+1.1:.1f};{r:.1f}" '
-                    f'dur="3.2s" begin="{delay}s" repeatCount="indefinite"/>'
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.2f}" fill="{fill}" opacity="{base_op}">'
+                    f'<animate attributeName="opacity" values="{base_op};{peak_op};{base_op}" '
+                    f'dur="3.6s" begin="{delay}s" repeatCount="indefinite"/>'
+                    f'<animate attributeName="r" values="{r:.2f};{r + 0.35:.2f};{r:.2f}" '
+                    f'dur="3.6s" begin="{delay}s" repeatCount="indefinite"/>'
                     f"</circle>"
                 )
-    dots_svg = "\n    ".join(dots)
+        return "\n    ".join(dots)
+    except Exception as e:
+        print(f"Avatar halftone fallback triggered: {e}")
+        return ""
+
+
+def generate_hero_svg():
+    """Card 1: Editorial Hero Card with Animated Halftone Face Portrait."""
+    face_dots = build_animated_face_dots(USERNAME)
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" width="100%">
   <defs>
@@ -187,9 +231,9 @@ def generate_hero_svg():
     <text x="46" y="278" fill="#2563EB" font-family="SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600">github.com/{USERNAME} ↗</text>
   </g>
 
-  <!-- Right Animated Halftone Dot-Matrix Visual -->
+  <!-- Right: Animated Halftone Face Portrait -->
   <g>
-    {dots_svg}
+    {face_dots}
   </g>
 </svg>"""
     with open("assets/hero.svg", "w", encoding="utf-8") as f:
@@ -239,7 +283,6 @@ def generate_heatmap_svg(stats):
                     f'<rect x="{x:.1f}" y="{y:.1f}" width="11.5" height="11.5" rx="2.5" fill="{fill}"/>'
                 )
 
-            # Track month label on first week of each month
             ym = day["date"][:7]
             if d_idx == 0 and ym not in seen_months and w_idx < 50:
                 seen_months.add(ym)
@@ -250,23 +293,13 @@ def generate_heatmap_svg(stats):
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 222" width="100%">
   <rect x="0" y="0" width="900" height="222" rx="22" fill="#F5F4F0"/>
-
-  <!-- Header -->
   <text x="44" y="48" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="28">Every day, <tspan font-style="italic" fill="#2563EB">in blue</tspan></text>
-
-  <!-- Live Refresh Indicator -->
   <circle cx="725" cy="40" r="3.5" fill="#2563EB">
     <animate attributeName="opacity" values="1;0.2;1" dur="1.8s" repeatCount="indefinite"/>
   </circle>
   <text x="856" y="44" text-anchor="end" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11" letter-spacing="1.4">REFRESHED DAILY</text>
-
-  <!-- Heatmap Grid -->
   {"".join(cells)}
-
-  <!-- Month Labels -->
   {"".join(month_labels)}
-
-  <!-- Legend -->
   <text x="735" y="202" text-anchor="end" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="10.5">less</text>
   <rect x="744" y="193" width="10" height="10" rx="2" fill="#E4E4E7"/>
   <rect x="758" y="193" width="10" height="10" rx="2" fill="#BFDBFE"/>
@@ -324,22 +357,14 @@ def generate_stats_svg(stats):
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 306" width="100%">
   <rect x="0" y="0" width="900" height="306" rx="22" fill="#F5F4F0"/>
-
-  <!-- Left Title -->
   <text x="44" y="46" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" letter-spacing="1.6">THE LAST 12 MONTHS ON GITHUB</text>
   <text x="44" y="102" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="48">{stats["total"]:,} <tspan font-style="italic">contributions</tspan></text>
-
-  <!-- Animated 12-Month Bars -->
   {"".join(bars)}
-
-  <!-- Right Side Editorial Stats -->
   <g transform="translate(650, 0)">
     <text x="0" y="88" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="38">{stats["longest_streak"]} <tspan font-style="italic">days</tspan></text>
     <text x="0" y="110" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">{streak_label}</text>
-
     <text x="0" y="176" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="38">{stats["active_days"]} <tspan fill="#A1A1AA" font-size="30">/ {stats["total_days"]}</tspan></text>
     <text x="0" y="198" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">days with a commit</text>
-
     <text x="0" y="262" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="38">{stats["busiest_day"]}</text>
     <text x="0" y="284" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">on the busiest day</text>
   </g>
@@ -349,9 +374,8 @@ def generate_stats_svg(stats):
 
 
 def generate_bento_svg():
-    """Card 4: The 3 Bold Color Bento Cards (Blue / Red / Yellow) with Animations."""
+    """Card 4: The 3 Bold Color Bento Cards (Blue / Red / Yellow)."""
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="100%">
-  <!-- BLUE CARD: BUILD -->
   <g>
     <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
     <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
@@ -362,8 +386,6 @@ def generate_bento_svg():
     <text x="26" y="154" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ResearchMind Multi-Agent, NEXUS</text>
     <text x="26" y="174" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">JARVIS Voice AI &amp; Medical RAG.</text>
   </g>
-
-  <!-- RED CARD: LEAD -->
   <g>
     <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
     <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
@@ -374,8 +396,6 @@ def generate_bento_svg():
     <text x="332" y="154" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">AWS Student Builder Group Leader</text>
     <text x="332" y="174" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">@ RGPV &amp; Backend Intern @ FlyRank AI.</text>
   </g>
-
-  <!-- YELLOW CARD: RANK -->
   <g>
     <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
     <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
@@ -394,10 +414,7 @@ def generate_bento_svg():
 def generate_coding_svg():
     """Card 5: 'What I'm coding' 3-Card Showcase."""
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 242" width="100%">
-  <!-- Section Heading -->
   <text x="2" y="34" fill="#F4F4F5" font-family="Georgia, 'Times New Roman', serif" font-size="30">What I'm <tspan font-style="italic">coding</tspan></text>
-
-  <!-- Card 1: ResearchMind -->
   <g transform="translate(0, 56)">
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#2563EB">
@@ -409,8 +426,6 @@ def generate_coding_svg():
     <text x="24" y="112" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">Gemini 2.5, Tavily &amp; Firecrawl.</text>
     <text x="24" y="158" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="12">Python  ·  LangGraph  ·  live</text>
   </g>
-
-  <!-- Card 2: NEXUS -->
   <g transform="translate(306, 56)">
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#EF332B">
@@ -422,8 +437,6 @@ def generate_coding_svg():
     <text x="24" y="112" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">animated PyQt5 Arc Reactor HUD.</text>
     <text x="24" y="158" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="12">Python  ·  Groq  ·  PyQt5</text>
   </g>
-
-  <!-- Card 3: Medical RAG -->
   <g transform="translate(612, 56)">
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#FACC15">
@@ -448,4 +461,4 @@ if __name__ == "__main__":
     generate_stats_svg(stats)
     generate_bento_svg()
     generate_coding_svg()
-    print(f"Generated all 5 animated Bento SVGs for {USERNAME} (total={stats['total']})")
+    print(f"Generated all 5 animated Bento SVGs with halftone face for {USERNAME}")
