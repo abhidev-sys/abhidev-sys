@@ -10,7 +10,6 @@
     <clipPath id="c3"><rect x="612" y="0" width="288" height="220" rx="22"/></clipPath>
   </defs>
 
-  <!-- BLUE CARD -->
   <g clip-path="url(#c1)">
     <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
     <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
@@ -25,7 +24,6 @@
     </rect>
   </g>
 
-  <!-- RED CARD -->
   <g clip-path="url(#c2)">
     <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
     <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
@@ -40,7 +38,6 @@
     </rect>
   </g>
 
-  <!-- YELLOW CARD -->
   <g clip-path="url(#c3)">
     <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
     <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
