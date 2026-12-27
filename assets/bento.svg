@@ -2,7 +2,7 @@
   <defs>
     <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="c1"><rect x="0" y="0" width="288" height="220" rx="22"/></clipPath>
@@ -14,13 +14,13 @@
     <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
     <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
     <text x="252" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.5s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.4s" repeatCount="indefinite"/>
     </text>
     <text x="26" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">3+ <tspan font-style="italic">AI systems</tspan></text>
     <text x="26" y="154" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ResearchMind Multi-Agent, NEXUS</text>
     <text x="26" y="174" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">JARVIS Voice AI &amp; Medical RAG.</text>
     <rect x="-120" y="0" width="90" height="220" fill="url(#sheen)">
-      <animate attributeName="x" values="-120;340;340" keyTimes="0;0.35;1" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="-120;340;340" keyTimes="0;0.35;1" dur="4s" repeatCount="indefinite"/>
     </rect>
   </g>
 
@@ -28,13 +28,13 @@
     <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
     <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
     <text x="558" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.5s" begin="0.3s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.4s" begin="0.3s" repeatCount="indefinite"/>
     </text>
     <text x="332" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">AWS <tspan font-style="italic">Leader</tspan></text>
     <text x="332" y="154" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">AWS Student Builder Group Leader</text>
     <text x="332" y="174" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">@ RGPV &amp; Backend Intern @ FlyRank AI.</text>
     <rect x="186" y="0" width="90" height="220" fill="url(#sheen)">
-      <animate attributeName="x" values="186;650;650" keyTimes="0;0.35;1" dur="4.2s" begin="1.2s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="186;650;650" keyTimes="0;0.35;1" dur="4s" begin="1.2s" repeatCount="indefinite"/>
     </rect>
   </g>
 
@@ -42,13 +42,13 @@
     <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
     <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
     <text x="864" y="40" fill="#18181B" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.5s" begin="0.6s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.4s" begin="0.6s" repeatCount="indefinite"/>
     </text>
     <text x="638" y="114" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="40">Top <tspan font-style="italic">1,000</tspan></text>
     <text x="638" y="154" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">EricssonEdge Academia 3.0, Amazon</text>
     <text x="638" y="174" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ML Summer School &amp; SIH Builder.</text>
     <rect x="492" y="0" width="90" height="220" fill="url(#sheen)">
-      <animate attributeName="x" values="492;960;960" keyTimes="0;0.35;1" dur="4.2s" begin="2.4s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="492;960;960" keyTimes="0;0.35;1" dur="4s" begin="2.4s" repeatCount="indefinite"/>
     </rect>
   </g>
 </svg>
