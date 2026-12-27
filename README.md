@@ -1,25 +1,25 @@
 <div align="center">
 
-<img src="./assets/hero.svg" width="100%" alt="Abhishek Vishwakarma — Backend AI Engineer"/>
+<img src="./assets/hero.svg?v=2" width="100%" alt="Abhishek Vishwakarma — Backend AI Engineer"/>
 
 <br/>
 
-<img src="./assets/heatmap.svg" width="100%" alt="Every day, in blue — Refreshed Daily"/>
+<img src="./assets/heatmap.svg?v=2" width="100%" alt="Every day, in blue — Refreshed Daily"/>
 
 <br/>
 
-<img src="./assets/stats.svg" width="100%" alt="Last 12 Months on GitHub"/>
+<img src="./assets/stats.svg?v=2" width="100%" alt="Last 12 Months on GitHub"/>
 
 <br/>
 
-<img src="./assets/bento.svg" width="100%" alt="Build, Lead, Milestones"/>
+<img src="./assets/bento.svg?v=2" width="100%" alt="Build, Lead, Milestones"/>
 
 <br/>
 
-<img src="./assets/coding.svg" width="100%" alt="What I'm coding"/>
+<img src="./assets/coding.svg?v=2" width="100%" alt="What I'm coding"/>
 
 <br/>
 
-<a href="https://linkedin.com/in/YOUR_LINKEDIN">linkedin</a> &nbsp;/&nbsp; <a href="https://github.com/YOUR_GITHUB_USERNAME">github</a> &nbsp;/&nbsp; <a href="mailto:YOUR_EMAIL">email</a> &nbsp;/&nbsp; <a href="https://huggingface.co/YOUR_HF_USERNAME">huggingface</a>
+<a href="https://www.linkedin.com/in/abhishek-vishwakarma-86649b30b/">linkedin</a> &nbsp;/&nbsp; <a href="https://github.com/abhidev-sys">github</a> &nbsp;/&nbsp; <a href="mailto:av0204200@gmail.com">email</a>
 
 </div>
