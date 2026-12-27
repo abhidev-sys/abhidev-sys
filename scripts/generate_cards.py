@@ -3,7 +3,7 @@ import json
 import os
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "abhidev-sys")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -65,7 +65,7 @@ def compute_stats(calendar):
                 cnt = ((w * 3 + d * 5) % 9) if (w + d) % 3 != 0 else 0
                 days.append({"date": day_date.isoformat(), "contributionCount": cnt, "weekday": d})
             weeks.append({"contributionDays": days})
-        calendar = {"totalContributions": 126, "weeks": weeks}
+        calendar = {"totalContributions": 128, "weeks": weeks}
 
     all_days = []
     for week in calendar["weeks"]:
@@ -122,118 +122,140 @@ def compute_stats(calendar):
     }
 
 
-def build_animated_face_dots(username: str):
-    """Download GitHub avatar and convert into an animated halftone dot-matrix portrait."""
-    url = f"https://github.com/{username}.png?size=240"
+def build_crisp_face_halftone(username: str):
+    """Crop tightly onto the face & convert into a crisp 52x52 editorial halftone portrait."""
+    url = f"https://github.com/{username}.png?size=460"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             img_bytes = resp.read()
 
         img = Image.open(io.BytesIO(img_bytes)).convert("L")
-        # Slight contrast & sharpness boost so facial features pop clearly
-        img = ImageOps.autocontrast(img, cutoff=2)
-        img = ImageEnhance.Contrast(img).enhance(1.35)
+        w, h = img.size
 
-        grid = 36
+        # Tight crop centered on the head/face (removes noisy background & lower torso)
+        left = int(w * 0.22)
+        top = int(h * 0.08)
+        right = int(w * 0.78)
+        bottom = int(h * 0.64)
+        img = img.crop((left, top, right, bottom))
+
+        # Sharpen facial features & balance tones for clean editorial halftone look
+        img = ImageOps.autocontrast(img, cutoff=3)
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=160, threshold=3))
+        img = ImageEnhance.Contrast(img).enhance(1.25)
+        img = ImageEnhance.Brightness(img).enhance(1.08)
+
+        grid = 52
         img = img.resize((grid, grid), Image.Resampling.LANCZOS)
         pixels = img.load()
 
         dots = []
-        size = 232.0
+        size = 244.0
         step = size / grid
-        origin_x = 615.0
-        origin_y = 32.0
+        origin_x = 612.0
+        origin_y = 26.0
         center = (grid - 1) / 2.0
         max_r_mask = grid / 2.0
 
         for row in range(grid):
             for col in range(grid):
-                # Soft circular portrait mask
-                dist = ((row - center) ** 2 + (col - center) ** 2) ** 0.5
-                if dist > max_r_mask:
+                # Smooth oval/circle portrait mask so edges blend cleanly into #F5F4F0
+                dx = (col - center) / (max_r_mask * 0.94)
+                dy = (row - center) / (max_r_mask * 1.0)
+                dist = (dx * dx + dy * dy) ** 0.5
+                if dist > 1.0:
                     continue
 
                 brightness = pixels[col, row] / 255.0
                 darkness = 1.0 - brightness
 
-                # Soft edge fade near the outer circle
-                edge_fade = max(0.0, min(1.0, (max_r_mask - dist) / 3.0))
+                # Soft feathering on the outer edge
+                edge_fade = max(0.0, min(1.0, (1.0 - dist) / 0.18))
                 darkness *= edge_fade
 
-                if darkness < 0.08:
+                if darkness < 0.10:
                     continue
 
-                r = 0.55 + (darkness ** 1.15) * 2.55
+                # Fine editorial dot sizing (sharp facial details, zero muddy blobs)
+                r = 0.45 + (darkness ** 1.15) * 1.75
                 cx = origin_x + col * step + step / 2.0
                 cy = origin_y + row * step + step / 2.0
-
-                # Wave delay across the face for smooth live animation
-                delay = round((row * 0.045) + (col * 0.025), 2)
-                # Subtle blue accent on select dark highlights, editorial charcoal for the rest
-                is_accent = darkness > 0.78 and (row + col) % 5 == 0
-                fill = "#2563EB" if is_accent else "#18181B"
-                base_op = round(0.22 + darkness * 0.72, 2)
-                peak_op = min(1.0, round(base_op + 0.22, 2))
+                op = round(0.18 + darkness * 0.78, 2)
 
                 dots.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.2f}" fill="{fill}" opacity="{base_op}">'
-                    f'<animate attributeName="opacity" values="{base_op};{peak_op};{base_op}" '
-                    f'dur="3.6s" begin="{delay}s" repeatCount="indefinite"/>'
-                    f'<animate attributeName="r" values="{r:.2f};{r + 0.35:.2f};{r:.2f}" '
-                    f'dur="3.6s" begin="{delay}s" repeatCount="indefinite"/>'
-                    f"</circle>"
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.2f}" fill="#18181B" opacity="{op}"/>'
                 )
         return "\n    ".join(dots)
     except Exception as e:
-        print(f"Avatar halftone fallback triggered: {e}")
+        print(f"Avatar halftone warning: {e}")
         return ""
 
 
 def generate_hero_svg():
-    """Card 1: Editorial Hero Card with Animated Halftone Face Portrait."""
-    face_dots = build_animated_face_dots(USERNAME)
+    """Card 1: Editorial Hero Card with Smooth SMIL Entrance + Crisp Halftone Face + Live Sheen."""
+    face_dots = build_crisp_face_halftone(USERNAME)
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" width="100%">
   <defs>
-    <style>
-      .fade-up {{
-        animation: fadeUp 0.8s ease-out forwards;
-      }}
-      @keyframes fadeUp {{
-        from {{ opacity: 0; transform: translateY(12px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
-      }}
-    </style>
+    <clipPath id="heroClip">
+      <rect x="0" y="0" width="900" height="296" rx="22"/>
+    </clipPath>
+    <linearGradient id="faceSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F5F4F0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#2563EB" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F5F4F0" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
-  <!-- Editorial Off-White Card -->
-  <rect x="0" y="0" width="900" height="296" rx="22" fill="#F5F4F0"/>
+  <g clip-path="url(#heroClip)">
+    <!-- Editorial Off-White Card -->
+    <rect x="0" y="0" width="900" height="296" rx="22" fill="#F5F4F0"/>
 
-  <!-- Top Role Pill -->
-  <g class="fade-up">
-    <circle cx="48" cy="48" r="4.5" fill="#2563EB">
-      <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
-    </circle>
-    <text x="62" y="52" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.6">BACKEND AI ENGINEER AT FLYRANK AI</text>
-  </g>
+    <!-- Top Role Pill (Smooth Slide-In) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.1s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="translate" from="0 12" to="0 0" dur="0.7s" begin="0.1s" calcMode="spline" keySplines="0.22 1 0.36 1" fill="freeze"/>
+      <circle cx="48" cy="48" r="4.5" fill="#2563EB">
+        <animate attributeName="opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>
+      </circle>
+      <text x="62" y="52" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="600" letter-spacing="1.6">BACKEND AI ENGINEER AT FLYRANK AI</text>
+    </g>
 
-  <!-- Giant Editorial Serif Name -->
-  <g class="fade-up">
-    <text x="44" y="128" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="400" letter-spacing="-1.5">Abhishek</text>
-    <text x="44" y="192" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="400" letter-spacing="-1.5">Vishwakarma</text>
-  </g>
+    <!-- First Name (Staggered Smooth Glide-In) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.85s" begin="0.25s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="translate" from="0 20" to="0 0" dur="0.85s" begin="0.25s" calcMode="spline" keySplines="0.22 1 0.36 1" fill="freeze"/>
+      <text x="44" y="128" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="400" letter-spacing="-1.5">Abhishek</text>
+    </g>
 
-  <!-- Clean Bio & Link -->
-  <g class="fade-up">
-    <text x="46" y="232" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15">I build multi-agent AI systems, RAG pipelines, and</text>
-    <text x="46" y="254" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15">scalable LLM backends. AWS Student Builder Leader.</text>
-    <text x="46" y="278" fill="#2563EB" font-family="SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600">github.com/{USERNAME} ↗</text>
-  </g>
+    <!-- Last Name (Staggered Smooth Glide-In) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.85s" begin="0.42s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="translate" from="0 20" to="0 0" dur="0.85s" begin="0.42s" calcMode="spline" keySplines="0.22 1 0.36 1" fill="freeze"/>
+      <text x="44" y="192" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="400" letter-spacing="-1.5">Vishwakarma</text>
+    </g>
 
-  <!-- Right: Animated Halftone Face Portrait -->
-  <g>
-    {face_dots}
+    <!-- Bio & Link (Staggered Smooth Glide-In) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="0.85s" begin="0.62s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="translate" from="0 16" to="0 0" dur="0.85s" begin="0.62s" calcMode="spline" keySplines="0.22 1 0.36 1" fill="freeze"/>
+      <text x="46" y="232" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15">I build multi-agent AI systems, RAG pipelines, and</text>
+      <text x="46" y="254" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15">scalable LLM backends. AWS Student Builder Leader.</text>
+      <text x="46" y="278" fill="#2563EB" font-family="SFMono-Regular, Consolas, monospace" font-size="12.5" font-weight="600">github.com/{USERNAME} ↗</text>
+    </g>
+
+    <!-- Crisp Halftone Face Portrait (Smooth Fade-In + Subtle Breathing) -->
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" dur="1.1s" begin="0.35s" fill="freeze"/>
+      <animateTransform attributeName="transform" type="translate" from="18 0" to="0 0" dur="1.1s" begin="0.35s" calcMode="spline" keySplines="0.22 1 0.36 1" fill="freeze"/>
+      {face_dots}
+    </g>
+
+    <!-- Continuous Subtle Blue Light Sweep Across Portrait -->
+    <rect x="580" y="20" width="90" height="260" fill="url(#faceSheen)">
+      <animate attributeName="x" values="550;890;890" keyTimes="0;0.45;1" dur="5.5s" repeatCount="indefinite"/>
+    </rect>
   </g>
 </svg>"""
     with open("assets/hero.svg", "w", encoding="utf-8") as f:
@@ -241,7 +263,7 @@ def generate_hero_svg():
 
 
 def generate_heatmap_svg(stats):
-    """Card 2: 'Every day, in blue' Animated Contribution Heatmap."""
+    """Card 2: 'Every day, in blue' with Smooth Wave Reveal + Continuous Shimmer."""
     weeks = stats["weeks"]
     palette = ["#E4E4E7", "#BFDBFE", "#60A5FA", "#2563EB", "#1D4ED8"]
 
@@ -270,12 +292,13 @@ def generate_heatmap_svg(stats):
             y = start_y + d_idx * step
             c = day["contributionCount"]
             fill = color_for(c)
-            delay = round(w_idx * 0.025, 3)
+            delay = round(0.15 + w_idx * 0.03, 3)
 
             if c > 0:
                 cells.append(
                     f'<rect x="{x:.1f}" y="{y:.1f}" width="11.5" height="11.5" rx="2.5" fill="{fill}" opacity="0">'
-                    f'<animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="{delay}s" fill="freeze"/>'
+                    f'<animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="{delay}s" fill="freeze"/>'
+                    f'<animate attributeName="opacity" values="1;0.55;1" dur="3.4s" begin="{delay + 1.2:.2f}s" repeatCount="indefinite"/>'
                     f"</rect>"
                 )
             else:
@@ -295,7 +318,7 @@ def generate_heatmap_svg(stats):
   <rect x="0" y="0" width="900" height="222" rx="22" fill="#F5F4F0"/>
   <text x="44" y="48" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="28">Every day, <tspan font-style="italic" fill="#2563EB">in blue</tspan></text>
   <circle cx="725" cy="40" r="3.5" fill="#2563EB">
-    <animate attributeName="opacity" values="1;0.2;1" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.6s" repeatCount="indefinite"/>
   </circle>
   <text x="856" y="44" text-anchor="end" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11" letter-spacing="1.4">REFRESHED DAILY</text>
   {"".join(cells)}
@@ -313,7 +336,7 @@ def generate_heatmap_svg(stats):
 
 
 def generate_stats_svg(stats):
-    """Card 3: Monthly Animated Bar Chart + Editorial Serif Metrics."""
+    """Card 3: Monthly Spring-Eased Animated Bar Chart + Editorial Serif Metrics."""
     months = stats["months"]
     max_val = max((m["count"] for m in months), default=1) or 1
     max_idx = max(range(len(months)), key=lambda i: months[i]["count"]) if months else 0
@@ -331,18 +354,27 @@ def generate_stats_svg(stats):
         y = base_y - h
         is_peak = i == max_idx and m["count"] > 0
         fill = "#2563EB" if is_peak else "#18181B"
-        delay = round(i * 0.06, 2)
+        delay = round(0.2 + i * 0.08, 2)
+
+        peak_pulse = (
+            '<animate attributeName="opacity" values="1;0.78;1" dur="2.6s" begin="1.8s" repeatCount="indefinite"/>'
+            if is_peak
+            else ""
+        )
 
         bars.append(
             f'<rect x="{x}" y="{base_y}" width="{bar_w}" height="0" rx="6" fill="{fill}">'
-            f'<animate attributeName="height" from="0" to="{h}" dur="0.75s" begin="{delay}s" fill="freeze"/>'
-            f'<animate attributeName="y" from="{base_y}" to="{y}" dur="0.75s" begin="{delay}s" fill="freeze"/>'
+            f'<animate attributeName="height" from="0" to="{h}" dur="0.95s" begin="{delay}s" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>'
+            f'<animate attributeName="y" from="{base_y}" to="{y}" dur="0.95s" begin="{delay}s" calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>'
+            f"{peak_pulse}"
             f"</rect>"
         )
         if is_peak:
             bars.append(
                 f'<text x="{x + bar_w / 2}" y="{y - 8}" text-anchor="middle" fill="#2563EB" '
-                f'font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700">{m["count"]:,}</text>'
+                f'font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" opacity="0">'
+                f'<animate attributeName="opacity" from="0" to="1" dur="0.5s" begin="{delay + 0.55:.2f}s" fill="freeze"/>'
+                f'{m["count"]:,}</text>'
             )
         bars.append(
             f'<text x="{x + bar_w / 2}" y="{base_y + 20}" text-anchor="middle" fill="#71717A" '
@@ -360,7 +392,8 @@ def generate_stats_svg(stats):
   <text x="44" y="46" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" letter-spacing="1.6">THE LAST 12 MONTHS ON GITHUB</text>
   <text x="44" y="102" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="48">{stats["total"]:,} <tspan font-style="italic">contributions</tspan></text>
   {"".join(bars)}
-  <g transform="translate(650, 0)">
+  <g transform="translate(650, 0)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.9s" begin="0.4s" fill="freeze"/>
     <text x="0" y="88" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="38">{stats["longest_streak"]} <tspan font-style="italic">days</tspan></text>
     <text x="0" y="110" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">{streak_label}</text>
     <text x="0" y="176" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="38">{stats["active_days"]} <tspan fill="#A1A1AA" font-size="30">/ {stats["total_days"]}</tspan></text>
@@ -374,37 +407,65 @@ def generate_stats_svg(stats):
 
 
 def generate_bento_svg():
-    """Card 4: The 3 Bold Color Bento Cards (Blue / Red / Yellow)."""
+    """Card 4: 3 Bold Bento Cards with Smooth Staggered Rise + Continuous Glass Sheen."""
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="100%">
-  <g>
+  <defs>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="c1"><rect x="0" y="0" width="288" height="220" rx="22"/></clipPath>
+    <clipPath id="c2"><rect x="306" y="0" width="288" height="220" rx="22"/></clipPath>
+    <clipPath id="c3"><rect x="612" y="0" width="288" height="220" rx="22"/></clipPath>
+  </defs>
+
+  <!-- BLUE CARD: BUILD -->
+  <g clip-path="url(#c1)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.1s" fill="freeze"/>
     <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
     <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
     <text x="252" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.6s" repeatCount="indefinite"/>
     </text>
     <text x="26" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">3+ <tspan font-style="italic">AI systems</tspan></text>
     <text x="26" y="154" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ResearchMind Multi-Agent, NEXUS</text>
     <text x="26" y="174" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">JARVIS Voice AI &amp; Medical RAG.</text>
+    <rect x="-120" y="0" width="90" height="220" fill="url(#sheen)">
+      <animate attributeName="x" values="-120;340;340" keyTimes="0;0.35;1" dur="5s" repeatCount="indefinite"/>
+    </rect>
   </g>
-  <g>
+
+  <!-- RED CARD: LEAD -->
+  <g clip-path="url(#c2)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.28s" fill="freeze"/>
     <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
     <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
     <text x="558" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" begin="0.3s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.6s" begin="0.3s" repeatCount="indefinite"/>
     </text>
     <text x="332" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">AWS <tspan font-style="italic">Leader</tspan></text>
     <text x="332" y="154" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">AWS Student Builder Group Leader</text>
     <text x="332" y="174" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">@ RGPV &amp; Backend Intern @ FlyRank AI.</text>
+    <rect x="186" y="0" width="90" height="220" fill="url(#sheen)">
+      <animate attributeName="x" values="186;650;650" keyTimes="0;0.35;1" dur="5s" begin="1.4s" repeatCount="indefinite"/>
+    </rect>
   </g>
-  <g>
+
+  <!-- YELLOW CARD: MILESTONES -->
+  <g clip-path="url(#c3)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.46s" fill="freeze"/>
     <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
     <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
     <text x="864" y="40" fill="#18181B" font-family="sans-serif" font-size="18">→
-      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" begin="0.6s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 6 0; 0 0" dur="1.6s" begin="0.6s" repeatCount="indefinite"/>
     </text>
     <text x="638" y="114" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="40">Top <tspan font-style="italic">1,000</tspan></text>
     <text x="638" y="154" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">EricssonEdge Academia 3.0, Amazon</text>
     <text x="638" y="174" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ML Summer School &amp; SIH Builder.</text>
+    <rect x="492" y="0" width="90" height="220" fill="url(#sheen)">
+      <animate attributeName="x" values="492;960;960" keyTimes="0;0.35;1" dur="5s" begin="2.8s" repeatCount="indefinite"/>
+    </rect>
   </g>
 </svg>"""
     with open("assets/bento.svg", "w", encoding="utf-8") as f:
@@ -412,13 +473,14 @@ def generate_bento_svg():
 
 
 def generate_coding_svg():
-    """Card 5: 'What I'm coding' 3-Card Showcase."""
+    """Card 5: 'What I'm coding' 3-Card Showcase with Staggered Fade-In & Live Dots."""
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 242" width="100%">
   <text x="2" y="34" fill="#F4F4F5" font-family="Georgia, 'Times New Roman', serif" font-size="30">What I'm <tspan font-style="italic">coding</tspan></text>
-  <g transform="translate(0, 56)">
+  <g transform="translate(0, 56)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.15s" fill="freeze"/>
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#2563EB">
-      <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
     </rect>
     <text x="42" y="37" fill="#111111" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="700">research-mind</text>
     <text x="24" y="72" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">Autonomous multi-agent research</text>
@@ -426,10 +488,11 @@ def generate_coding_svg():
     <text x="24" y="112" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">Gemini 2.5, Tavily &amp; Firecrawl.</text>
     <text x="24" y="158" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="12">Python  ·  LangGraph  ·  live</text>
   </g>
-  <g transform="translate(306, 56)">
+  <g transform="translate(306, 56)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.32s" fill="freeze"/>
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#EF332B">
-      <animate attributeName="opacity" values="1;0.3;1" dur="2s" begin="0.4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" begin="0.4s" repeatCount="indefinite"/>
     </rect>
     <text x="42" y="37" fill="#111111" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="700">nexus-voice-ai</text>
     <text x="24" y="72" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">JARVIS-inspired bilingual English</text>
@@ -437,10 +500,11 @@ def generate_coding_svg():
     <text x="24" y="112" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">animated PyQt5 Arc Reactor HUD.</text>
     <text x="24" y="158" fill="#71717A" font-family="SFMono-Regular, Consolas, monospace" font-size="12">Python  ·  Groq  ·  PyQt5</text>
   </g>
-  <g transform="translate(612, 56)">
+  <g transform="translate(612, 56)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" dur="0.7s" begin="0.5s" fill="freeze"/>
     <rect x="0" y="0" width="288" height="184" rx="20" fill="#F5F4F0"/>
     <rect x="24" y="28" width="9" height="9" rx="2.5" fill="#FACC15">
-      <animate attributeName="opacity" values="1;0.3;1" dur="2s" begin="0.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" begin="0.8s" repeatCount="indefinite"/>
     </rect>
     <text x="42" y="37" fill="#111111" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="700">medical-rag-bot</text>
     <text x="24" y="72" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">End-to-end AI healthcare chatbot</text>
@@ -461,4 +525,4 @@ if __name__ == "__main__":
     generate_stats_svg(stats)
     generate_bento_svg()
     generate_coding_svg()
-    print(f"Generated all 5 animated Bento SVGs with halftone face for {USERNAME}")
+    print(f"Generated all 5 crisp animated Bento SVGs for {USERNAME}")
