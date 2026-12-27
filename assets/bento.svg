@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="100%">
+  <!-- BLUE CARD: BUILD -->
+  <g>
+    <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
+    <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
+    <text x="252" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
+      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" repeatCount="indefinite"/>
+    </text>
+    <text x="26" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">3+ <tspan font-style="italic">AI systems</tspan></text>
+    <text x="26" y="154" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ResearchMind Multi-Agent, NEXUS</text>
+    <text x="26" y="174" fill="#EFF6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">JARVIS Voice AI &amp; Medical RAG.</text>
+  </g>
+
+  <!-- RED CARD: LEAD -->
+  <g>
+    <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
+    <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
+    <text x="558" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="18">→
+      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" begin="0.3s" repeatCount="indefinite"/>
+    </text>
+    <text x="332" y="114" fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif" font-size="40">AWS <tspan font-style="italic">Leader</tspan></text>
+    <text x="332" y="154" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">AWS Student Builder Group Leader</text>
+    <text x="332" y="174" fill="#FEF2F2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">@ RGPV &amp; Backend Intern @ FlyRank AI.</text>
+  </g>
+
+  <!-- YELLOW CARD: RANK -->
+  <g>
+    <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
+    <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
+    <text x="864" y="40" fill="#18181B" font-family="sans-serif" font-size="18">→
+      <animateTransform attributeName="transform" type="translate" values="0 0; 5 0; 0 0" dur="1.8s" begin="0.6s" repeatCount="indefinite"/>
+    </text>
+    <text x="638" y="114" fill="#111111" font-family="Georgia, 'Times New Roman', serif" font-size="40">Top <tspan font-style="italic">1,000</tspan></text>
+    <text x="638" y="154" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">EricssonEdge Academia 3.0, Amazon</text>
+    <text x="638" y="174" fill="#27272A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">ML Summer School &amp; SIH Builder.</text>
+  </g>
+</svg>
