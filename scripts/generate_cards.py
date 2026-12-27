@@ -113,85 +113,65 @@ def compute_stats(calendar):
     }
 
 
-def build_editorial_face_halftone(username: str):
+def build_dot_print_face(username: str):
     """
-    Uses assets/portrait.png (transparent background recommended) if available,
-    otherwise tightly crops GitHub DP. Produces an ultra-crisp 60x60 Avi-style
-    charcoal sketch/halftone portrait with zero muddy background noise.
+    Fetches the clean cartoon GitHub DP, removes the off-white background,
+    and converts the portrait into an animated dot-by-dot halftone print.
     """
     try:
-        has_custom_png = os.path.exists("assets/portrait.png")
-        if has_custom_png:
-            raw = Image.open("assets/portrait.png").convert("RGBA")
-        else:
-            url = f"https://github.com/{username}.png?size=460"
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                raw = Image.open(io.BytesIO(resp.read())).convert("RGBA")
-            w, h = raw.size
-            # Tight face crop on GitHub DP
-            raw = raw.crop((int(w * 0.27), int(h * 0.10), int(w * 0.73), int(h * 0.56)))
+        url = f"https://github.com/{username}.png?size=460"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = Image.open(io.BytesIO(resp.read())).convert("RGB")
 
-        # Make square centered
         w, h = raw.size
-        side = min(w, h)
-        raw = raw.crop(((w - side) // 2, 0, (w + side) // 2, side))
+        # Frame head & upper shoulders cleanly (matches Avi Vashishta proportions)
+        raw = raw.crop((int(w * 0.08), int(h * 0.04), int(w * 0.92), int(h * 0.88)))
 
-        grid = 58
-        raw_small = raw.resize((grid, grid), Image.Resampling.LANCZOS)
-        alpha = raw_small.split()[3]
-
-        # Composite onto white for clean grayscale luminance
-        white_bg = Image.new("RGBA", raw_small.size, (255, 255, 255, 255))
-        gray = Image.alpha_composite(white_bg, raw_small).convert("L")
-        gray = ImageOps.autocontrast(gray, cutoff=2)
-        gray = gray.filter(ImageFilter.UnsharpMask(radius=1.5, percent=170, threshold=2))
-        gray = ImageEnhance.Contrast(gray).enhance(1.3)
-
-        # Edge emphasis so eyes, nose, jawline & hair look super sharp like a sketch
+        grid = 50
+        small_rgb = raw.resize((grid, grid), Image.Resampling.LANCZOS)
+        gray = small_rgb.convert("L")
+        gray = ImageOps.autocontrast(gray, cutoff=1)
+        gray = ImageEnhance.Contrast(gray).enhance(1.25)
         edges = gray.filter(ImageFilter.FIND_EDGES)
+
+        rgb_px = small_rgb.load()
         g_px = gray.load()
         e_px = edges.load()
-        a_px = alpha.load()
 
         dots = []
         size = 248.0
         step = size / grid
         origin_x = 610.0
         origin_y = 24.0
-        center = (grid - 1) / 2.0
-        max_r = grid / 2.0
 
         for row in range(grid):
             for col in range(grid):
-                # Skip transparent pixels if user uploaded assets/portrait.png
-                if has_custom_png and a_px[col, row] < 40:
+                r_c, g_c, b_c = rgb_px[col, row]
+                # Skip plain off-white background pixels cleanly
+                if r_c > 232 and g_c > 232 and b_c > 228:
                     continue
-
-                # If using raw DP without transparent bg, apply soft oval head mask
-                edge_fade = 1.0
-                if not has_custom_png:
-                    dx = (col - center) / (max_r * 0.85)
-                    dy = (row - center) / (max_r * 0.96)
-                    dist = (dx * dx + dy * dy) ** 0.5
-                    if dist > 1.0:
-                        continue
-                    edge_fade = max(0.0, min(1.0, (1.0 - dist) / 0.22))
 
                 tone_dark = 1.0 - (g_px[col, row] / 255.0)
-                edge_boost = (e_px[col, row] / 255.0) * 0.45
-                darkness = min(1.0, (tone_dark * 0.82 + edge_boost)) * edge_fade
+                edge_boost = (e_px[col, row] / 255.0) * 0.38
+                darkness = min(1.0, tone_dark * 0.85 + edge_boost)
 
-                if darkness < 0.14:
+                if darkness < 0.08:
                     continue
 
-                r = 0.38 + (darkness ** 1.2) * 1.48
+                rad = 0.48 + (darkness ** 1.15) * 1.65
                 cx = origin_x + col * step + step / 2.0
                 cy = origin_y + row * step + step / 2.0
-                op = round(0.16 + darkness * 0.78, 2)
+                op = round(0.22 + darkness * 0.74, 2)
+
+                # Dot-by-dot diagonal printer reveal delay
+                delay = round(0.15 + row * 0.032 + col * 0.012, 2)
 
                 dots.append(
-                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.2f}" fill="#18181B" opacity="{op}"/>'
+                    f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="0" fill="#18181B" opacity="{op}">'
+                    f'<animate attributeName="r" from="0" to="{rad:.2f}" dur="0.45s" begin="{delay}s" '
+                    f'calcMode="spline" keySplines="0.16 1 0.3 1" fill="freeze"/>'
+                    f"</circle>"
                 )
         return "\n      ".join(dots)
     except Exception as e:
@@ -200,7 +180,7 @@ def build_editorial_face_halftone(username: str):
 
 
 def generate_hero_svg():
-    face_dots = build_editorial_face_halftone(USERNAME)
+    face_dots = build_dot_print_face(USERNAME)
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" width="100%">
   <defs>
     <clipPath id="heroClip"><rect x="0" y="0" width="900" height="296" rx="22"/></clipPath>
@@ -235,15 +215,15 @@ def generate_hero_svg():
       <animate attributeName="width" values="0;185;185;0" keyTimes="0;0.35;0.8;1" dur="4.5s" repeatCount="indefinite"/>
     </rect>
 
-    <!-- Crisp Halftone Face Portrait (Smooth Continuous Floating Motion) -->
+    <!-- Dot-by-Dot Animated Face Portrait + Gentle Float -->
     <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -5; 0 0" dur="4.2s" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -4; 0 0" dur="4.2s" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" repeatCount="indefinite"/>
       {face_dots}
     </g>
 
-    <!-- Continuous Light Sweep Across Portrait -->
+    <!-- Continuous Blue Light Sweep Across Portrait -->
     <rect x="560" y="16" width="85" height="264" fill="url(#faceSheen)">
-      <animate attributeName="x" values="550;900;900" keyTimes="0;0.42;1" dur="4.8s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="550;900;900" keyTimes="0;0.42;1" dur="4.8s" begin="2.2s" repeatCount="indefinite"/>
     </rect>
   </g>
 </svg>"""
@@ -334,7 +314,6 @@ def generate_stats_svg(stats):
         fill = "#2563EB" if is_peak else "#18181B"
         delay = round(i * 0.08, 2)
 
-        # Continuous subtle breathing on bars so chart always feels live
         h_low = max(8, int(h * 0.92))
         y_low = base_y - h_low
         bars.append(
@@ -390,7 +369,6 @@ def generate_bento_svg():
     <clipPath id="c3"><rect x="612" y="0" width="288" height="220" rx="22"/></clipPath>
   </defs>
 
-  <!-- BLUE CARD -->
   <g clip-path="url(#c1)">
     <rect x="0" y="0" width="288" height="220" rx="22" fill="#2563EB"/>
     <text x="26" y="38" fill="#DBEAFE" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">BUILD</text>
@@ -405,7 +383,6 @@ def generate_bento_svg():
     </rect>
   </g>
 
-  <!-- RED CARD -->
   <g clip-path="url(#c2)">
     <rect x="306" y="0" width="288" height="220" rx="22" fill="#EF332B"/>
     <text x="332" y="38" fill="#FEE2E2" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">LEAD</text>
@@ -420,7 +397,6 @@ def generate_bento_svg():
     </rect>
   </g>
 
-  <!-- YELLOW CARD -->
   <g clip-path="url(#c3)">
     <rect x="612" y="0" width="288" height="220" rx="22" fill="#FACC15"/>
     <text x="638" y="38" fill="#422006" font-family="SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">MILESTONES</text>
@@ -488,4 +464,4 @@ if __name__ == "__main__":
     generate_stats_svg(stats)
     generate_bento_svg()
     generate_coding_svg()
-    print(f"Generated all 5 live-animated Bento SVGs for {USERNAME}")
+    print(f"Generated dot-print animated Bento SVGs for {USERNAME}")
