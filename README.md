@@ -78,7 +78,30 @@ I'm **Abhishek Vishwakarma**, a Pre-Final Year B.Tech student and **Backend AI E
 
 <img src="https://readme-typing-svg.demolab.com?font=Playfair+Display&weight=700&size=28&duration=2200&pause=1800&color=FACC15&vCenter=true&width=650&height=45&lines=03+%C2%B7+Featured+AI+Systems;03+%C2%B7+Multi-Agent+%26+RAG+Builds" alt="03 Featured AI Systems"/>
 
-### 1. ResearchMind — Autonomous Multi-Agent Research Assistant
+### 1. Personal Knowledge Agent (PKA) — Local-First Citation-Verified AI Second Brain
+`Oct 2026 – Dec 2026` · **Python · FastAPI · PostgreSQL · pgvector · Ollama (qwen2.5:1.5b) · React · Tailwind CSS · Framer Motion** · [GitHub Repo](https://github.com/abhidev-sys/personal-knowledge-agent)
+
+A privacy-sovereign, local-first AI knowledge engine engineered from scratch to interrogate personal notes, Markdown files, multi-page PDFs, and web articles with verifiable passage-level `[n]` citations—while seamlessly falling back to local **Ollama** inference when exploring new ideas.
+
+<details>
+<summary><b>⚡ View End-to-End Architecture, Security & Implementation Details</b></summary>
+
+```text
+Notes / PDFs / URLs ──▶ SSRF Shield & Chunker ──▶ PostgreSQL (tsvector GIN + 768-d pgvector HNSW)
+                                                                       │
+Cited [n] Answer / Ollama Fallback ◀── Evidence Gate & Validator ◀─────┘
+```
+
+- **Ingestion & SSRF-Shielded Pipeline:** Supports quick notes, Markdown, plain text, multi-page PDFs (`PyMuPDF` with page-number tracking & scanned-doc detection), and web bookmarks (`BeautifulSoup4`). Includes an IP-pinned SSRF fetcher blocking `localhost`/RFC1918 private IPs, Unicode NFC normalization, SHA-256 deduplication, offset-tracked chunking, and a PostgreSQL-backed async job queue.
+- **Hybrid Retrieval & Tenant Isolation:** Fuses PostgreSQL `tsvector` GIN full-text keyword search with 768-dimensional `pgvector` HNSW cosine similarity and per-source diversity capping. Enforces strict multi-tenant data isolation at the schema level via composite foreign keys `(source_id, owner_id)`.
+- **Evidence Gate & Opt-In Local Ollama Fallback:** Scores query-term coverage before generation and programmatically validates every `[1]`, `[2]` badge against real chunks to eliminate fabricated citations. Uncovered queries optionally route to local **Ollama (`qwen2.5:1.5b`)**, explicitly badged as *AI General Knowledge* with zero fake citations and a 1-click **`+ Save to My Sources`** action.
+- **Auditable Memory & Knowledge Graph:** User-governed long-term memory (`Off`, `Suggest` approval queue, or `Auto`) with immutable `before`/`after` version diffs, typed relational graph edges (`supports`, `contradicts`, `extends`, `related_to`) backed by chunk evidence, 1-click JSON export, and cascading account deletion.
+- **Security, Frontend & QA:** Hardened with Argon2 password hashing (`argon2-cffi`), SHA-256 30-day bearer tokens, and brute-force login lockout; paired with a custom **"Ink & Lime"** React + Framer Motion telemetry UI and automated `Pytest`, `Ruff`, and `Mypy` suites.
+</details>
+
+---
+
+### 2. ResearchMind — Autonomous Multi-Agent Research Assistant
 `Jun 2026 – Present` · **LangGraph · Gemini 2.5 Flash · Tavily · Firecrawl · Streamlit**
 
 An end-to-end multi-agent research system where specialized agents collaborate via shared state to discover reliable web sources, scrape content, draft structured reports, and self-critique output quality before final delivery.
@@ -99,7 +122,7 @@ Final Markdown Report ◀── Critic Chain ◀── Writer Chain ◀── Co
 
 ---
 
-### 2. NEXUS — Full-Stack AI Voice Assistant (JARVIS-Inspired)
+### 3. NEXUS — Full-Stack AI Voice Assistant (JARVIS-Inspired)
 `Nov 2025 – Present` · **Python · PyQt5 · Groq API · Cohere · Edge TTS · Selenium**
 
 A real-time bilingual (**English & Hindi**) desktop voice assistant with speech intelligence, system-level task automation, and a custom animated **Arc Reactor HUD** reflecting *Listening*, *Thinking*, and *Answering* states.
@@ -114,7 +137,7 @@ A real-time bilingual (**English & Hindi**) desktop voice assistant with speech 
 
 ---
 
-### 3. End-to-End Medical Healthcare Chatbot (RAG)
+### 4. End-to-End Medical Healthcare Chatbot (RAG)
 `May 2025 – Jun 2025` · **Python · NLP · RAG · Vector DB · Machine Learning**
 
 An AI-powered 24/7 virtual healthcare assistant supporting the patient journey from initial symptom triage to post-treatment follow-up.
@@ -122,7 +145,6 @@ An AI-powered 24/7 virtual healthcare assistant supporting the patient journey f
 - **Key Capabilities:** Symptom assessment with urgency levels, appointment scheduling, medication reminders, EHR/health records retrieval, teleconsultation support, and multilingual interaction.
 
 <img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif" width="100%"/>
-
 <!-- ========================================================= -->
 <!--            04 · MORE BUILDS & CORE CS ENGINEERING         -->
 <!-- ========================================================= -->
